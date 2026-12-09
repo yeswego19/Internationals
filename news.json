@@ -1,37 +1,37 @@
 {
-  "updated": "2026-12-08T18:25:31.478Z",
+  "updated": "2026-12-09T02:55:38.084Z",
   "articles": [
     {
       "slug": "world-on-borrowed-time-with-ai-safety-microsoft-warns",
-      "title_en": "Microsoft President Warns World Must Act on AI Safety Before Catastrophe",
-      "title_ru": "Президент  Предупреждает Мир Действовать по Безопасности ИИ до Катастрофы",
-      "preview_en": "Microsoft President Brad Smith warned that the world should not wait for a catastrophic AI event before implementing safety measures.",
-      "preview_ru": "Президент  Брад Смит предупредил, что мир не должен ждать катастрофического события в сфере ИИ, прежде чем принять меры по безопасности.",
-      "full_en": "Microsoft President Brad Smith sounded an alarm about the looming risks of unchecked artificial intelligence. Smith told a global tech summit that experts predict an AI-driven disaster could emerge within the next decade if safeguards are not enforced. He referenced recent high-profile AI mishaps and the accelerating pace of autonomous system deployment worldwide. The warning carries weight because Microsoft leads a coalition of firms developing industry-wide safety standards. Policymakers in Europe, Asia, and the United States are now debating legislation that could mandate transparency and testing for advanced AI models. Industry leaders are urged to adopt rigorous testing protocols, ethical review boards, and real-time monitoring to mitigate unforeseen harms. Smith concluded that humanity’s future depends on proactive stewardship of AI before a crisis forces a reactive scramble.",
-      "full_ru": "Президент  Брад Смит поднял тревожный сигнал о надвигающихся рисках неконтролируемого искусственного интеллекта. Смит заявил на международном технологическом форуме, что эксперты прогнозируют возможную ИИкатастрофу в течение следующего десятилетия без внедрения надёжных мер защиты. Он привёл в пример недавние инциденты с ИИ и ускоренное развертывание автономных систем по всему миру. Это предупреждение имеет вес, поскольку  возглавляет коалицию компаний, разрабатывающих отраслевые стандарты безопасности. Законодатели в Европе, Азии и США сейчас обсуждают законопроекты, которые могут обязать прозрачность и тестирование продвинутых ИИмоделей. Руководители отрасли призваны внедрять строгие протоколы тестирования, этические комиссии и мониторинг в реальном времени, чтобы уменьшить непредвиденные последствия. Смит подчеркнул, что будущее человечества зависит от проактивного управления ИИ, пока кризис не заставит действовать реактивно.",
-      "meta_en": "Microsoft President Brad Smith urges immediate global AI safety actions to prevent catastrophic outcomes, highlighting industry and policy shifts.",
-      "meta_ru": "Президент  Брад Смит призывает к немедленным мерам по безопасности ИИ, чтобы избежать глобальной катастрофы, отмечая изменения в отрасли и политике.",
+      "title_en": "World on borrowed time with AI safety, Microsoft warns",
+      "title_ru": "World on borrowed time with AI safety, Microsoft warns",
+      "preview_en": "Microsoft president Brad Smith says the world should not wait for \"something truly catastrophic\" before acting.",
+      "preview_ru": "Microsoft president Brad Smith says the world should not wait for \"something truly catastrophic\" before acting.",
+      "full_en": "Microsoft president Brad Smith says the world should not wait for \"something truly catastrophic\" before acting.",
+      "full_ru": "Microsoft president Brad Smith says the world should not wait for \"something truly catastrophic\" before acting.",
+      "meta_en": "World on borrowed time with AI safety, Microsoft warns",
+      "meta_ru": "World on borrowed time with AI safety, Microsoft warns",
       "image_url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/989c/live/af69aea0-f32e-11f1-99b6-a35a62fa4264.jpg",
       "source_name": "BBC World",
       "category": "world",
-      "used_rss": false,
-      "created_at": "2026-12-08T18:24:38.390Z"
+      "used_rss": true,
+      "created_at": "2026-12-09T02:54:46.538Z"
     },
     {
-      "slug": "manchester-city-say-their-defence-is-irrefutable-this-is-their-argument",
-      "title_en": "Manchester City say their defence is irrefutable - this is their argument",
-      "title_ru": "Manchester City say their defence is irrefutable - this is their argument",
-      "preview_en": "BBC Sport looks at Manchester City's arguments as the club prepare to appeal against the Premier League's decision to charge them with breaking more than 100 financial rules.",
-      "preview_ru": "BBC Sport looks at Manchester City's arguments as the club prepare to appeal against the Premier League's decision to charge them with breaking more than 100 financial rules.",
-      "full_en": "BBC Sport looks at Manchester City's arguments as the club prepare to appeal against the Premier League's decision to charge them with breaking more than 100 financial rules.",
-      "full_ru": "BBC Sport looks at Manchester City's arguments as the club prepare to appeal against the Premier League's decision to charge them with breaking more than 100 financial rules.",
-      "meta_en": "Manchester City say their defence is irrefutable - this is their argument",
-      "meta_ru": "Manchester City say their defence is irrefutable - this is their argument",
-      "image_url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/f7d4/live/eb3d5d90-f31b-11f1-b94d-ad6c8e568ee6.jpg",
+      "slug": "no-protests-but-no-win-man-utd-continue-with-baby-steps",
+      "title_en": "No protests, but no win - Man Utd continue with baby steps",
+      "title_ru": "No protests, but no win - Man Utd continue with baby steps",
+      "preview_en": "Manchester United's Champions League game passes off without incident but they are unable to claim a victory against RB Leipzig at Old Trafford.",
+      "preview_ru": "Manchester United's Champions League game passes off without incident but they are unable to claim a victory against RB Leipzig at Old Trafford.",
+      "full_en": "Manchester United's Champions League game passes off without incident but they are unable to claim a victory against RB Leipzig at Old Trafford.",
+      "full_ru": "Manchester United's Champions League game passes off without incident but they are unable to claim a victory against RB Leipzig at Old Trafford.",
+      "meta_en": "No protests, but no win - Man Utd continue with baby steps",
+      "meta_ru": "No protests, but no win - Man Utd continue with baby steps",
+      "image_url": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/ac37/live/fa26b740-f35f-11f1-99a1-253766e7ad8b.jpg",
       "source_name": "BBC Sport",
       "category": "sport",
       "used_rss": true,
-      "created_at": "2026-12-08T18:24:48.507Z"
+      "created_at": "2026-12-09T02:54:55.942Z"
     },
     {
       "slug": "hes-only-blown-the-bloody-bricks-off-if-banksys-michael-caine-mural-looks-nothin",
@@ -47,23 +47,23 @@
       "source_name": "The Guardian Arts",
       "category": "arts",
       "used_rss": true,
-      "created_at": "2026-12-08T18:24:58.259Z"
+      "created_at": "2026-12-09T02:55:05.575Z"
     },
     {
-      "slug": "man-arrested-for-allegedly-committing-armed-robbery-injuring-victim",
-      "title_en": "Man arrested for allegedly committing armed robbery, injuring victim",
-      "title_ru": "Man arrested for allegedly committing armed robbery, injuring victim",
-      "preview_en": "The man allegedly swung a knife at the victim who was manning the cashier, causing superficial cuts to both his forearms.",
-      "preview_ru": "The man allegedly swung a knife at the victim who was manning the cashier, causing superficial cuts to both his forearms.",
-      "full_en": "The man allegedly swung a knife at the victim who was manning the cashier, causing superficial cuts to both his forearms.",
-      "full_ru": "The man allegedly swung a knife at the victim who was manning the cashier, causing superficial cuts to both his forearms.",
-      "meta_en": "Man arrested for allegedly committing armed robbery, injuring victim",
-      "meta_ru": "Man arrested for allegedly committing armed robbery, injuring victim",
-      "image_url": "https://dam.mediacorp.sg/image/upload/s--vVav5455--/c_crop,h_759,w_1350,x_0,y_38/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/mediacorp/cna/image/2026/12/08/2-panel-composite-73.png?itok=2RtPTEUm",
+      "slug": "actor-comedian-suhaimi-yusof-opens-thai-fusion-restaurant-with-live-malay-music-",
+      "title_en": "Actor-comedian Suhaimi Yusof opens Thai fusion restaurant with live Malay music in Br",
+      "title_ru": "Actor-comedian Suhaimi Yusof opens Thai fusion restaurant with live Malay music in Br",
+      "preview_en": "The actor-comedian was supposed to be semi-retired.",
+      "preview_ru": "The actor-comedian was supposed to be semi-retired.",
+      "full_en": "The actor-comedian was supposed to be semi-retired. Instead, he has opened a 78-seat dining and live music venue in Bras Basah.",
+      "full_ru": "The actor-comedian was supposed to be semi-retired. Instead, he has opened a 78-seat dining and live music venue in Bras Basah.",
+      "meta_en": "Actor-comedian Suhaimi Yusof opens Thai fusion restaurant with live Malay music in Bras Basah",
+      "meta_ru": "Actor-comedian Suhaimi Yusof opens Thai fusion restaurant with live Malay music in Bras Basah",
+      "image_url": "https://dam.mediacorp.sg/image/upload/s--6U3pTpdu--/fl_relative,g_south_east,l_mediacorp:cna:watermark:2021-08:mediacorp,w_0.1/f_auto,q_auto/c_fill,g_auto,h_468,w_830/v1/mediacorp/cna/image/2026/12/09/simply_gemilang.jpg?itok=wUSmtFjq",
       "source_name": "CNA Singapore",
       "category": "asia",
       "used_rss": true,
-      "created_at": "2026-12-08T18:25:10.069Z"
+      "created_at": "2026-12-09T02:55:17.125Z"
     },
     {
       "slug": "ethiopian-athlete-frehiwot-gesese-found-killed-at-home",
@@ -79,23 +79,23 @@
       "source_name": "BBC Africa",
       "category": "africa",
       "used_rss": true,
-      "created_at": "2026-12-08T18:25:19.848Z"
+      "created_at": "2026-12-09T02:55:26.687Z"
     },
     {
-      "slug": "you-are-involved-in-a-minor-marine-incidentso-you-think",
-      "title_en": "You are involved in a “minor” Marine Incident…So you think!",
-      "title_ru": "You are involved in a “minor” Marine Incident…So you think!",
-      "preview_en": "The Coast Guard is looking for answers….Who You Gonna Call?",
-      "preview_ru": "The Coast Guard is looking for answers….Who You Gonna Call?",
-      "full_en": "The Coast Guard is looking for answers….Who You Gonna Call? We receive many calls from mariners asking whether they should report a marine incident to the U.S. Not surprising, as most...",
-      "full_ru": "The Coast Guard is looking for answers….Who You Gonna Call? We receive many calls from mariners asking whether they should report a marine incident to the U.S. Not surprising, as most...",
-      "meta_en": "You are involved in a “minor” Marine Incident…So you think!",
-      "meta_ru": "You are involved in a “minor” Marine Incident…So you think!",
-      "image_url": "https://image.pollinations.ai/prompt/You%20are%20involved%20in%20a%20%E2%80%9Cminor%E2%80%9D%20Marine%20Incident%E2%80%A6So%20you%20think!%2C%20news%20photo%2C%20cinematic%2C%20realistic?width=1024&height=576&nologo=true&seed=15724",
+      "slug": "trafigura-posts-record-profit-as-hormuz-crisis-reshapes-global-shipping",
+      "title_en": "Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping",
+      "title_ru": "Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping",
+      "preview_en": "Global commodities trading giant Trafigura reported record annual earnings on Tuesday, as the war with Iran and unprecedented disruption to global energy supply chains drove demand for its trading, sh",
+      "preview_ru": "Global commodities trading giant Trafigura reported record annual earnings on Tuesday, as the war with Iran and unprecedented disruption to global energy supply chains drove demand for its trading, sh",
+      "full_en": "Global commodities trading giant Trafigura reported record annual earnings on Tuesday, as the war with Iran and unprecedented disruption to global energy supply chains drove demand for its trading, shipping...",
+      "full_ru": "Global commodities trading giant Trafigura reported record annual earnings on Tuesday, as the war with Iran and unprecedented disruption to global energy supply chains drove demand for its trading, shipping...",
+      "meta_en": "Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping",
+      "meta_ru": "Trafigura Posts Record Profit as Hormuz Crisis Reshapes Global Shipping",
+      "image_url": "https://image.pollinations.ai/prompt/Trafigura%20Posts%20Record%20Profit%20as%20Hormuz%20Crisis%20Reshapes%20Global%20Shipping%2C%20news%20photo%2C%20cinematic%2C%20realistic?width=1024&height=576&nologo=true&seed=97161",
       "source_name": "gCaptain",
       "category": "maritime",
       "used_rss": true,
-      "created_at": "2026-12-08T18:25:29.475Z"
+      "created_at": "2026-12-09T02:55:36.081Z"
     }
   ]
 }
