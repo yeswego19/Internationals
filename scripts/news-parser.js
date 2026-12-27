@@ -46,6 +46,10 @@ function withTimeout(promise, ms) {
   ]);
 }
 
+function sleep(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}
+
 // Очистка текста — убираем markdown, иероглифы, латиницу из русского
 function cleanText(text, lang) {
   if (!text) return '';
@@ -137,11 +141,14 @@ async function callGroq(title, content, category) {
   if (!GROQ_KEY) throw new Error('No GROQ_API_KEY');
   let lastErr;
   for (const model of GROQ_MODELS) {
-    try {
-      return await callGroqWithModel(model, title, content, category);
-    } catch (e) {
-      console.warn('  ⚠️ Model failed:', model, '-', e.message);
-      lastErr = e;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        return await withTimeout(callGroqWithModel(model, title, content, category), 30000);
+      } catch (e) {
+        console.warn('  ⚠️ Model failed:', model, 'attempt', attempt, '-', e.message);
+        lastErr = e;
+        if (attempt < 2) await sleep(1500);
+      }
     }
   }
   throw lastErr;
@@ -169,7 +176,9 @@ async function fetchArticle(feed) {
   try { feedData = await parser.parseURL(feed.url); }
   catch(e) { console.warn('Skip feed:', feed.name, e.message); return null; }
 
-  for (const item of feedData.items.slice(0, 5)) {
+  let firstGood = null;
+
+  for (const item of feedData.items.slice(0, 6)) {
     const rawContent = (item.contentSnippet || item.content || item.description || '')
       .replace(/<[^>]*>/g, '').trim();
     if (rawContent.length < 50) continue;
@@ -178,27 +187,47 @@ async function fetchArticle(feed) {
     if (!slug) continue;
 
     const image = extractImage(item) || generateImage(item.title || '');
-    let result = null;
-    let usedRSS = false;
+
+    if (!firstGood) {
+      firstGood = {
+        slug,
+        rawTitle: item.title || '',
+        rawContent,
+        image
+      };
+    }
 
     try {
       console.log('  AI [' + feed.category + ']:', (item.title || '').slice(0, 60));
-      result = await withTimeout(callGroq(item.title || '', rawContent, feed.category), 15000);
+      const result = await withTimeout(callGroq(item.title || '', rawContent, feed.category), 30000);
       if (!result || !result.full_en || result.full_en.length < 50) throw new Error('Empty result');
       console.log('  ✅ OK');
+      return {
+        slug,
+        ...result,
+        image_url: image,
+        source_name: feed.name,
+        category: feed.category,
+        used_rss: false,
+        created_at: new Date().toISOString()
+      };
     } catch(e) {
-      console.warn('  ❌ Groq:', e.message, '→ RSS fallback');
-      result = rssFallback(item.title || '', rawContent);
-      usedRSS = true;
+      console.warn('  ❌ Groq:', e.message, '→ пробуем следующую новость из ленты');
     }
+    await sleep(1000);
+  }
 
+  if (firstGood) {
+    console.warn('  📰 Вся лента без Groq → RSS fallback:', firstGood.rawTitle.slice(0, 60));
+    const fallbackResult = rssFallback(firstGood.rawTitle, firstGood.rawContent);
     return {
-      slug,
-      ...result,
-      image_url: image,
+      slug: firstGood.slug,
+      ...fallbackResult,
+      image_url: firstGood.image,
       source_name: feed.name,
       category: feed.category,
-      used_rss: usedRSS,
+      used_rss: true,
+      _raw: { title: firstGood.rawTitle, content: firstGood.rawContent },
       created_at: new Date().toISOString()
     };
   }
@@ -222,6 +251,23 @@ async function main() {
     }
     await new Promise(r => setTimeout(r, 2000));
   }
+
+  // Второй проход: ещё раз пробуем перевести статьи, где Groq не сработал
+  for (const a of articles) {
+    if (!a.used_rss || !a._raw) continue;
+    try {
+      console.log('RETRY [' + a.category + ']:', a.title_en.slice(0, 60));
+      const result = await withTimeout(callGroq(a._raw.title, a._raw.content, a.category), 30000);
+      if (result && result.full_en && result.full_en.length >= 50) {
+        Object.assign(a, result, { used_rss: false });
+        console.log('  ✅ retry OK');
+      }
+    } catch (e) {
+      console.warn('  ❌ retry:', e.message);
+    }
+    await sleep(2000);
+  }
+  for (const a of articles) { delete a._raw; }
 
   const summary = articles.map(a => '[' + a.category + '] ' + (a.used_rss ? '(RSS)' : '(AI)') + ' ' + a.source_name).join(', ');
   console.log('\nResult:', articles.length, 'articles');
