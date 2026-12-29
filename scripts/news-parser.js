@@ -66,10 +66,21 @@ function generateImage(promptText, slug) {
 const MEDIA_BASE = 'https://internationals.click/media/';
 const MEDIA_DIR = 'media';
 
+// --- Pollinations free tier: 1 генерация в 45 секунд, выдерживаем интервал ---
+let lastImageRequest = 0;
+const IMAGE_INTERVAL_MS = 46000;
+
 async function cacheImage(url, slug) {
-  for (let attempt = 1; attempt <= 2; attempt++) {
+  for (let attempt = 1; attempt <= 4; attempt++) {
     try {
       if (!url) return null;
+      const sinceLast = Date.now() - lastImageRequest;
+      const wait = IMAGE_INTERVAL_MS - sinceLast;
+      if (lastImageRequest > 0 && wait > 0) {
+        console.log('  ⏳ pollinations rate limit: ждём ' + Math.ceil(wait / 1000) + ' c');
+        await sleep(wait + 1000);
+      }
+      lastImageRequest = Date.now();
       const res = await withTimeout(fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } }), 25000);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const buf = await res.buffer();
@@ -85,8 +96,8 @@ async function cacheImage(url, slug) {
       console.log('  🖼️ image cached:', name, '(' + buf.length + ' B)');
       return MEDIA_BASE + name;
     } catch (e) {
-      console.warn('  ⚠️ image attempt ' + attempt + '/2 failed:', e.message);
-      if (attempt < 2) await sleep(3000);
+      console.warn('  ⚠️ image attempt ' + attempt + '/4 failed:', e.message);
+      if (attempt < 4) await sleep(46000);
     }
   }
   return null;
@@ -259,12 +270,11 @@ async function fetchArticle(feed) {
         (imgDesc && imgDesc.length > 20) ? imgDesc : (item.title || ''),
         feed.category
       );
-      const genUrl = generateImage(imgPrompt, slug);
-      const cached = await cacheImage(genUrl, slug);
+      const cached = await cacheImage(generateImage(imgPrompt, slug), slug);
       return {
         slug,
         ...resultText,
-        image_url: cached || genUrl,
+        image_url: cached,
         source_name: feed.name,
         category: feed.category,
         used_rss: false,
@@ -279,12 +289,11 @@ async function fetchArticle(feed) {
   if (firstGood) {
     console.warn('  📰 Вся лента без Groq → RSS fallback:', firstGood.rawTitle.slice(0, 60));
     const fallbackResult = rssFallback(firstGood.rawTitle, firstGood.rawContent);
-    const fbUrl = generateImage(buildImagePrompt(firstGood.rawTitle, feed.category), firstGood.slug);
-    const cachedFb = await cacheImage(fbUrl, firstGood.slug);
+    const cachedFb = await cacheImage(generateImage(buildImagePrompt(firstGood.rawTitle, feed.category), firstGood.slug), firstGood.slug);
     return {
       slug: firstGood.slug,
       ...fallbackResult,
-      image_url: cachedFb || fbUrl,
+      image_url: cachedFb,
       source_name: feed.name,
       category: feed.category,
       used_rss: true,
