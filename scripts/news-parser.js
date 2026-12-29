@@ -33,10 +33,63 @@ function extractImage(item) {
   return m ? m[1] : null;
 }
 
-function generateImage(title) {
+function hashSeed(text) {
+  let h = 0;
+  for (let i = 0; i < text.length; i++) { h = (h * 31 + text.charCodeAt(i)) >>> 0; }
+  return h % 99999;
+}
+
+// Единый визуальный стиль всего новостного блога
+const STYLE_SUFFIX = 'editorial news illustration, painterly digital art, muted color palette, soft cinematic lighting, wide 16:9 composition, no text, no letters, no watermark, no identifiable faces of real people, no brand logos, no graphic violence, high detail, professional magazine quality';
+
+function buildImagePrompt(description, category) {
+  const cat = {
+    sport: 'sports scene',
+    arts: 'art and culture scene',
+    tech: 'technology scene',
+    asia: 'eastern asian cityscape',
+    world: 'world affairs scene',
+    africa: 'african cityscape',
+    maritime: 'ships and open sea scene'
+  }[category] || 'news scene';
+  return ((description || '').trim() + ', ' + cat + ', ' + STYLE_SUFFIX).slice(0, 900);
+}
+
+function generateImage(promptText, slug) {
   return 'https://image.pollinations.ai/prompt/' +
-    encodeURIComponent(title.slice(0, 80) + ', news photo, cinematic, realistic') +
-    '?width=1024&height=576&nologo=true&seed=' + Math.floor(Math.random() * 99999);
+    encodeURIComponent(promptText) +
+    '?width=1024&height=576&nologo=true&safe=true&seed=' + hashSeed(slug) + '&model=sana';
+}
+
+// Кэш картинок: скачиваем сгенерированное изображение к себе (репозиторий),
+// чтобы посетители видели его с нашего домена — без VPN и заблокированных CDN
+const MEDIA_BASE = 'https://internationals.click/media/';
+const MEDIA_DIR = 'media';
+
+async function cacheImage(url, slug) {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      if (!url) return null;
+      const res = await withTimeout(fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } }), 25000);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const buf = await res.buffer();
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      const isJpg = buf.length > 3 && buf[0] === 0xFF && buf[1] === 0xD8;
+      const isPng = buf.length > 4 && buf[0] === 0x89 && buf[1] === 0x50;
+      const isWebp = buf.length > 12 && buf[8] === 0x57 && buf[9] === 0x45 && buf[10] === 0x42 && buf[11] === 0x50;
+      if (!(isJpg || isPng || isWebp) || buf.length < 5000) throw new Error('bad image data (' + ct + ', ' + buf.length + ' B)');
+      const ext = isPng ? 'png' : (isWebp ? 'webp' : 'jpg');
+      const name = slug.slice(0, 60) + '.' + ext;
+      fs.mkdirSync(MEDIA_DIR, { recursive: true });
+      fs.writeFileSync(MEDIA_DIR + '/' + name, buf);
+      console.log('  🖼️ image cached:', name, '(' + buf.length + ' B)');
+      return MEDIA_BASE + name;
+    } catch (e) {
+      console.warn('  ⚠️ image attempt ' + attempt + '/2 failed:', e.message);
+      if (attempt < 2) await sleep(3000);
+    }
+  }
+  return null;
 }
 
 function withTimeout(promise, ms) {
@@ -97,7 +150,8 @@ Rewrite this news. Return ONLY valid JSON:
   "full_en": "Exactly 7 complete sentences. Sentence 1 starts with capital letter and hooks the reader. Sentence 2: core facts. Sentence 3: context. Sentence 4: significance. Sentence 5: broader implication. Sentence 6: practical angle. Sentence 7: memorable closing.",
   "full_ru": "Ровно 7 полных предложений на русском. Первое начинается с заглавной буквы и захватывает внимание. Второе: суть и факты. Третье: контекст. Четвёртое: значимость. Пятое: более широкий взгляд. Шестое: практический аспект. Седьмое: запоминающаяся концовка.",
   "meta_en": "SEO description in English, max 155 chars",
-  "meta_ru": "SEO описание на русском без латиницы, максимум 155 символов"
+  "meta_ru": "SEO описание на русском без латиницы, максимум 155 символов",
+  "image_prompt": "ONE short English sentence describing an editorial illustration for this story: the scene, mood and colors. Generic people only (silhouettes, no identifiable real faces), no text or letters in the image, no brand logos, no graphic violence."
 }
 
 Title: ${title}
@@ -133,7 +187,8 @@ async function callGroqWithModel(model, title, content, category) {
     full_en: cleanText(parsed.full_en || '', 'en'),
     full_ru: cleanText(parsed.full_ru || '', 'ru'),
     meta_en: cleanText(parsed.meta_en || '', 'en'),
-    meta_ru: cleanText(parsed.meta_ru || '', 'ru')
+    meta_ru: cleanText(parsed.meta_ru || '', 'ru'),
+    image_prompt: cleanText(parsed.image_prompt || '', 'en')
   };
 }
 
@@ -186,14 +241,11 @@ async function fetchArticle(feed) {
     const slug = slugify(item.title || '');
     if (!slug) continue;
 
-    const image = extractImage(item) || generateImage(item.title || '');
-
     if (!firstGood) {
       firstGood = {
         slug,
         rawTitle: item.title || '',
-        rawContent,
-        image
+        rawContent
       };
     }
 
@@ -202,10 +254,17 @@ async function fetchArticle(feed) {
       const result = await withTimeout(callGroq(item.title || '', rawContent, feed.category), 30000);
       if (!result || !result.full_en || result.full_en.length < 50) throw new Error('Empty result');
       console.log('  ✅ OK');
+      const { image_prompt: imgDesc, ...resultText } = result;
+      const imgPrompt = buildImagePrompt(
+        (imgDesc && imgDesc.length > 20) ? imgDesc : (item.title || ''),
+        feed.category
+      );
+      const genUrl = generateImage(imgPrompt, slug);
+      const cached = await cacheImage(genUrl, slug);
       return {
         slug,
-        ...result,
-        image_url: image,
+        ...resultText,
+        image_url: cached || genUrl,
         source_name: feed.name,
         category: feed.category,
         used_rss: false,
@@ -220,10 +279,12 @@ async function fetchArticle(feed) {
   if (firstGood) {
     console.warn('  📰 Вся лента без Groq → RSS fallback:', firstGood.rawTitle.slice(0, 60));
     const fallbackResult = rssFallback(firstGood.rawTitle, firstGood.rawContent);
+    const fbUrl = generateImage(buildImagePrompt(firstGood.rawTitle, feed.category), firstGood.slug);
+    const cachedFb = await cacheImage(fbUrl, firstGood.slug);
     return {
       slug: firstGood.slug,
       ...fallbackResult,
-      image_url: firstGood.image,
+      image_url: cachedFb || fbUrl,
       source_name: feed.name,
       category: feed.category,
       used_rss: true,
@@ -267,11 +328,20 @@ async function main() {
     }
     await sleep(2000);
   }
-  for (const a of articles) { delete a._raw; }
+  for (const a of articles) { delete a._raw; delete a.image_prompt; }
 
   const summary = articles.map(a => '[' + a.category + '] ' + (a.used_rss ? '(RSS)' : '(AI)') + ' ' + a.source_name).join(', ');
   console.log('\nResult:', articles.length, 'articles');
   console.log(summary);
+  try {
+    if (fs.existsSync(MEDIA_DIR)) {
+      const used = new Set(articles.map(a => (a.image_url || '').replace(MEDIA_BASE, '')));
+      for (const f of fs.readdirSync(MEDIA_DIR)) {
+        if (!used.has(f)) { try { fs.unlinkSync(MEDIA_DIR + '/' + f); } catch (e) {} }
+      }
+    }
+  } catch (e) {}
+
   fs.writeFileSync('news.json', JSON.stringify({ updated: new Date().toISOString(), articles }, null, 2));
   console.log('=== DONE ===');
 }
