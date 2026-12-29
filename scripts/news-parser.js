@@ -58,7 +58,7 @@ function buildImagePrompt(description, category) {
 function generateImage(promptText, slug) {
   return 'https://image.pollinations.ai/prompt/' +
     encodeURIComponent(promptText) +
-    '?width=1024&height=576&nologo=true&safe=true&seed=' + hashSeed(slug) + '&model=sana';
+    '?width=1024&height=576&nologo=true&safe=true&seed=' + hashSeed(slug) + '&model=flux';
 }
 
 // Кэш картинок: скачиваем сгенерированное изображение к себе (репозиторий),
@@ -74,6 +74,17 @@ async function cacheImage(url, slug) {
   for (let attempt = 1; attempt <= 4; attempt++) {
     try {
       if (!url) return null;
+      // если картинка уже есть в media/ — не перегенерируем (ручные замены сохраняются)
+      try {
+        const prefix = slug.slice(0, 60);
+        const existing = fs.readdirSync(MEDIA_DIR).find(function (f) {
+          return f.startsWith(prefix) && /\.(jpg|png|webp)$/i.test(f);
+        });
+        if (existing) {
+          console.log('  ♻️ image already cached:', existing);
+          return MEDIA_BASE + existing;
+        }
+      } catch (e) {}
       const sinceLast = Date.now() - lastImageRequest;
       const wait = IMAGE_INTERVAL_MS - sinceLast;
       if (lastImageRequest > 0 && wait > 0) {
@@ -81,7 +92,7 @@ async function cacheImage(url, slug) {
         await sleep(wait + 1000);
       }
       lastImageRequest = Date.now();
-      const res = await withTimeout(fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } }), 25000);
+      const res = await withTimeout(fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } }), 60000);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const buf = await res.buffer();
       const ct = (res.headers.get('content-type') || '').toLowerCase();
