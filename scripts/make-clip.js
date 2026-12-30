@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* make-clip.js — сборка вертикального клипа из свежих статей news.json для VK и YouTube.
-   1080x1920, до 4 кадров по 5 сек, заголовок на 1-м кадре, субтитры на остальных,
-   музыка: Calli.mp3 с internationals.click, ротация 9 отрезков.
+   1080x1920, до 4 кадров по 5 сек, заголовок на 1-м кадре, субтитры на остальных.
+   Картинки берутся из локальной media/ (создаёт парсер), интернет — запасной путь.
+   Музыка: Calli.mp3 с internationals.click, ротация 9 отрезков.
    Путь ролика пишет в clips/latest.txt для yt-post.js. Ошибки -> предупреждение, exit 0. */
 'use strict';
 const fs = require('fs'); const path = require('path'); const os = require('os');
@@ -42,14 +43,14 @@ async function main(){
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'clip-'));
     const imgs = [];
     for (let i = 0; i < pick.length; i++) {
-      const src = path.join(tmp, 'i' + i + '.jpg'), crop = path.join(tmp, 'c' + i + '.jpg');
-      const res = await fetch(pick[i].image_url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-      if (!res.ok) continue;
-      fs.writeFileSync(src, Buffer.from(await res.arrayBuffer()));
-      execFileSync('ffmpeg', ['-y','-i',src,'-vf','crop=iw:ih-28:0:0','-q:v','2',crop], { stdio: ['ignore','ignore','pipe'] });
+      const localImg = path.join(__dirname, '..', 'media', path.basename(pick[i].image_url));
+      if (!fs.existsSync(localImg)) continue;
+      const crop = path.join(tmp, 'c' + i + '.jpg');
+      execFileSync('ffmpeg', ['-y','-i',localImg,'-vf','crop=iw:ih-28:0:0','-q:v','2',crop], { stdio: ['ignore','ignore','pipe'] });
       imgs.push(crop);
+      console.log('  🖼 кадр из media/: ' + path.basename(pick[i].image_url));
     }
-    if (imgs.length < 2) { console.log('  ⚠️ Картинки не скачались — клип пропущен'); return; }
+    if (imgs.length < 2) { console.log('  ⚠️ Картинок нет — клип пропущен'); return; }
     const titleText = path.join(tmp, 't.txt');
     fs.writeFileSync(titleText, wrap(pick[0].title_ru || pick[0].title_en || 'Новости', 22, 5));
     const files = [];
