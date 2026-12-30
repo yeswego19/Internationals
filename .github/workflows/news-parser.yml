@@ -26,11 +26,27 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: node scripts/news-parser.js
 
+      - name: Build clip
+        run: node scripts/make-clip.js
+
+      - name: Run VK posting
+        env:
+          VK_TOKEN: ${{ secrets.VK_TOKEN }}
+        run: node scripts/vk-post.js
+
+      - name: Run YouTube posting
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: node scripts/yt-post.js
+
       - name: Commit news.json
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add news.json
+          for f in scripts/vk-state.json scripts/clip-state.json; do if [ -f $f ]; then git add $f; fi; done
           if [ -d media ]; then git add media; fi
-          git diff --staged --quiet || git commit -m "Update news.json and media"
+          git diff --staged --quiet || git commit -m "Update news.json, vk-state.json, clip-state.json and media"
           git push
