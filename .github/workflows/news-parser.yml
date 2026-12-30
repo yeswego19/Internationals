@@ -1,7 +1,7 @@
 name: Run News Parser
 
-on
-:  schedule:
+on:
+  schedule:
     - cron: '17 6 * * *'
     - cron: '47 17 * * *'
   workflow_dispatch:
