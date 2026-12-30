@@ -3,7 +3,6 @@
    Требует секрет VK_TOKEN. Не ломает пайплайн: ошибки -> предупреждение, exit 0. */
 'use strict';
 const fs = require('fs'); const path = require('path'); const os = require('os');
-const { execFileSync } = require('child_process');
 const GROUP_ID = 238285024;
 const BLOG_URL = 'https://www.internationals.site/blog.html';
 const API = 'https://api.vk.com/method/'; const API_VERSION = '5.199';
@@ -20,9 +19,6 @@ async function api(method, params, token){
 }
 function loadState(){ try { return new Set(JSON.parse(fs.readFileSync(STATE_PATH,'utf8'))); } catch { return new Set(); } }
 function saveState(set){ fs.writeFileSync(STATE_PATH, JSON.stringify([...set].slice(-STATE_MAX), null, 2) + '\n'); }
-function cropBottom(src, dst, px){
-  execFileSync('ffmpeg', ['-y','-i',src,'-vf','crop=iw:ih-'+px+':0:0','-q:v','2',dst], { stdio: ['ignore','ignore','pipe'] });
-}
 async function uploadPhoto(group_id, imgBuf, token){
   const up = await api('photos.getWallUploadServer', { group_id }, token);
   const form = new FormData();
@@ -56,17 +52,15 @@ async function main(){
   for (const a of fresh) {
     const attachments = [];
     if (a.image_url) {
-      const src = path.join(os.tmpdir(), 'vk-src-' + a.slug.slice(0,40) + '.jpg');
-      const dst = path.join(os.tmpdir(), 'vk-dst-' + a.slug.slice(0,40) + '.jpg');
+      const src = path.join(os.tmpdir(), 'vk-' + a.slug.slice(0,40) + '.jpg');
       try {
         const res = await fetch(a.image_url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         fs.writeFileSync(src, Buffer.from(await res.arrayBuffer()));
-        cropBottom(src, dst, 28);
-        attachments.push(await uploadPhoto(GROUP_ID, fs.readFileSync(dst), token));
+        attachments.push(await uploadPhoto(GROUP_ID, fs.readFileSync(src), token));
         console.log('  🖼 картинка приложена: ' + a.slug.slice(0,50));
       } catch (e) { console.log('  ⚠️ картинка не приложена: ' + e.message); }
-      finally { for (const p of [src,dst]) { try { fs.unlinkSync(p); } catch {} } }
+      finally { try { fs.unlinkSync(src); } catch {} }
     }
     try {
       const post = await api('wall.post', { owner_id: -GROUP_ID, from_group: 1, message: fmtMessage(a),
