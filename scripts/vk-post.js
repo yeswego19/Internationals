@@ -35,6 +35,13 @@ function fmtMessage(a){
   if (preview.length > 600) preview = preview.slice(0, 597).trimEnd() + '…';
   return [title, '', preview, '', 'Читать полностью: ' + BLOG_URL, '', '#новости #internationals'].join('\n');
 }
+async function getArticleImage(a){
+  const localImg = path.join(__dirname, '..', 'media', path.basename(a.image_url));
+  if (fs.existsSync(localImg)) { console.log('  🖼 локальная картинка: ' + path.basename(a.image_url)); return fs.readFileSync(localImg); }
+  const res = await fetch(a.image_url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return Buffer.from(await res.arrayBuffer());
+}
 async function main(){
   const token = process.env.VK_TOKEN;
   if (!token) { console.log('  ⚠️ VK_TOKEN не задан — постинг в ВК пропущен'); return; }
@@ -54,10 +61,9 @@ async function main(){
     if (a.image_url) {
       const src = path.join(os.tmpdir(), 'vk-' + a.slug.slice(0,40) + '.jpg');
       try {
-        const res = await fetch(a.image_url, { headers: { 'User-Agent': 'Mozilla/5.0' } });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        fs.writeFileSync(src, Buffer.from(await res.arrayBuffer()));
-        attachments.push(await uploadPhoto(GROUP_ID, fs.readFileSync(src), token));
+        const imgBuf = await getArticleImage(a);
+        fs.writeFileSync(src, imgBuf);
+        attachments.push(await uploadPhoto(GROUP_ID, imgBuf, token));
         console.log('  🖼 картинка приложена: ' + a.slug.slice(0,50));
       } catch (e) { console.log('  ⚠️ картинка не приложена: ' + e.message); }
       finally { try { fs.unlinkSync(src); } catch {} }
