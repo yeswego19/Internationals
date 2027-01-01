@@ -68,7 +68,7 @@ async function main() {
   try {
     const token = await getAccessToken();
     if (!token) return;
-    const latest = fs.readFileSync('clips/latest.txt', 'utf8').trim();
+    const latest = path.basename(fs.readFileSync('clips/latest.txt', 'utf8').trim());
     const clipPath = path.join('clips', latest);
     if (!fs.existsSync(clipPath)) { log('⚠️ VK пропущен: клипа нет:', latest); return; }
     const slug = latest.replace(/^clip-/, '').replace(/\.mp4$/, '');
