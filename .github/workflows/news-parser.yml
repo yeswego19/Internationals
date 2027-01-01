@@ -32,10 +32,20 @@ jobs:
       - name: Build clip
         run: node scripts/make-clip.js
 
-      - name: Run VK posting
+      - name: Post VK video
         env:
-          VK_TOKEN: ${{ secrets.VK_TOKEN }}
-        run: node scripts/vk-post.js
+          VK_CLIENT_ID: ${{ secrets.VK_CLIENT_ID }}
+          VK_DEVICE_ID: ${{ secrets.VK_DEVICE_ID }}
+          VK_STATE_KEY: ${{ secrets.VK_STATE_KEY }}
+        run: node scripts/vk-video.js
+
+      - name: Upload clip artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clip
+          path: clips/*.mp4
+          if-no-files-found: ignore
 
       - name: Run YouTube posting
         env:
@@ -49,7 +59,7 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add news.json
-          for f in scripts/vk-state.json scripts/clip-state.json; do if [ -f $f ]; then git add $f; fi; done
+          for f in scripts/vk-state.json scripts/clip-state.json scripts/vk-refresh.enc; do if [ -f $f ]; then git add $f; fi; done
           if [ -d media ]; then git add media; fi
-          git diff --staged --quiet || git commit -m "Update news.json, vk-state.json, clip-state.json and media"
+          git diff --staged --quiet || git commit -m "Update news.json, state files and media"
           git push
